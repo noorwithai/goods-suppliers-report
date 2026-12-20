@@ -13,6 +13,7 @@ No build step, no backend, no installation — it runs entirely in the browser a
 - **Print-ready output** — *Generate* / *Print* combines all saved reports into A4-landscape pages, each with its own header, page number, table and signature line.
 - **Dark mode** — switch themes with the sun/moon toggle in the header. Your choice is remembered. Printing is always light, so printed reports look the same in either theme.
 - **Living background** — a drifting aurora, a subtle engineering grid and an interactive “supply network” of nodes that reacts to your cursor. It pauses when the tab is hidden and is never printed.
+- **Works on phones and tablets** — the layout adapts to small screens: stacked toolbar with large tap targets, 2 × 2 summary tiles, and wide tables that scroll sideways with the row number pinned.
 - **Smart supplier lookup** — type part of a name or code to get a styled suggestion list with the match highlighted; pick with the mouse or <kbd>↑</kbd>/<kbd>↓</kbd> and <kbd>Enter</kbd>.
 - **Searchable supplier list** — *Manage Suppliers* slides open with a search box that filters by name or code.
 - **Safe deletes** — every delete or clear asks first in a clear confirmation dialog that names exactly what will be removed.

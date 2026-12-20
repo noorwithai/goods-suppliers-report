@@ -2265,6 +2265,355 @@ img {
   }
 }
 
+/* ==========================================================================
+   Responsive layout: tablets and phones (screen only — print is unaffected)
+   ========================================================================== */
+
+/* ----- Tablets and small laptops ----- */
+@media screen and (max-width: 991px) {
+  .stat-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .brand-bar {
+    padding-right: 120px;
+  }
+
+  /* Wide tables keep a readable size and scroll sideways inside their card */
+  #entrySection > table {
+    min-width: 960px;
+  }
+
+  .glass-card .table-responsive > table {
+    min-width: 680px;
+  }
+
+  #adminPanel table {
+    min-width: 0;
+  }
+
+  /* Keep the row number visible while scrolling across the entry table */
+  #reportTable th.col-no,
+  #reportTable tbody td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+  }
+
+  #reportTable th.col-no {
+    z-index: 3;
+  }
+
+  #reportTable tbody td:first-child {
+    background-color: #fff;
+    box-shadow: 2px 0 6px rgba(15, 27, 61, .12);
+  }
+
+  [data-bs-theme="dark"] #reportTable tbody td:first-child {
+    background-color: #0f1a2e;
+  }
+
+  /* Generated report preview: full-size sheets scroll sideways on screen */
+  #combinedReports {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #combinedReports > div:not(.page-break) {
+    min-width: 900px;
+  }
+}
+
+/* ----- Touch screens: no sticky "hover" lift after a tap ----- */
+@media screen and (hover: none) {
+  .stat-tile:hover,
+  .glass-card:hover,
+  .glass-card .btn:hover {
+    transform: none;
+  }
+
+  .bg-spotlight {
+    display: none;
+  }
+}
+
+/* ----- Phones ----- */
+@media screen and (max-width: 767px) {
+  html {
+    overflow-x: hidden;
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    padding: 8px max(8px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  }
+
+  .container-fluid {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  /* Flag: smaller, and it scrolls away with the header instead of covering content */
+  .flag-top-right {
+    position: absolute;
+    width: 46px;
+    right: 14px;
+    top: 4px;
+    margin-top: -8px;
+  }
+
+  /* Header: badge + title on one line, status chip + theme switch below */
+  .brand-bar {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px;
+    border-radius: 18px;
+  }
+
+  .brand-badge {
+    width: 46px;
+    height: 46px;
+    font-size: 23px;
+    border-radius: 13px;
+  }
+
+  .brand-text {
+    /* fill the first line so the status chip and theme switch wrap below */
+    flex: 1 1 calc(100% - 58px);
+    min-width: 0;
+    padding-right: 44px; /* room for the flag */
+  }
+
+  .brand-text h1 {
+    font-size: 20px;
+  }
+
+  .brand-text p {
+    font-size: 10.5px;
+    letter-spacing: .4px;
+  }
+
+  .brand-dot {
+    margin: 0 5px 2px;
+  }
+
+  .db-chip {
+    margin-left: 0;
+  }
+
+  .theme-toggle {
+    margin-left: auto;
+  }
+
+  /* Summary tiles: 2 × 2 */
+  .stat-grid {
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .stat-tile {
+    gap: 10px;
+    padding: 11px 12px;
+    border-radius: 14px;
+  }
+
+  .stat-icon {
+    width: 38px;
+    height: 38px;
+    font-size: 18px;
+    border-radius: 11px;
+  }
+
+  .stat-value {
+    font-size: 22px;
+  }
+
+  .stat-value-text {
+    font-size: 14px;
+  }
+
+  .stat-label {
+    font-size: 9.5px;
+    letter-spacing: .5px;
+  }
+
+  /* Toolbar: full-width segmented buttons and fields, comfortable tap targets */
+  .glass-card {
+    padding: 10px;
+    border-radius: 16px;
+  }
+
+  .glass-card > .btn-group,
+  .glass-card > .d-flex > .btn-group {
+    display: flex;
+    flex: 1 1 100%;
+  }
+
+  .glass-card > .btn-group > .btn {
+    flex: 1 1 0;
+    min-height: 42px;
+    padding-left: 6px;
+    padding-right: 6px;
+    white-space: nowrap;
+  }
+
+  .glass-card > .d-flex {
+    flex: 1 1 100%;
+    margin-left: 0 !important;
+  }
+
+  .glass-card .input-group {
+    width: 100% !important;
+  }
+
+  .glass-card .input-group > .form-control,
+  .glass-card .input-group > .input-group-text,
+  #adminPanel .input-group > * {
+    min-height: 42px;
+  }
+
+  /* 16px text stops iPhone Safari from zooming in when a field is tapped */
+  .no-print .form-control,
+  .no-print input,
+  #reportTable input {
+    font-size: 16px !important;
+  }
+
+  .glass-card .btn-sm {
+    min-height: 36px;
+  }
+
+  /* Saved reports / suppliers headers stack */
+  .glass-card > .d-flex.justify-content-between > .d-flex {
+    width: 100%;
+  }
+
+  .glass-card > .d-flex.justify-content-between > .d-flex > .input-group {
+    flex: 1 1 auto;
+    width: auto !important;
+  }
+
+  .admin-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .admin-head .input-group {
+    width: 100% !important;
+  }
+
+  /* Wide tables scroll sideways inside their card instead of being squashed */
+  .table-responsive {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+
+  #adminPanel {
+    max-height: 60vh;
+  }
+
+  #reportTable tbody td {
+    padding-top: 7px !important;
+    padding-bottom: 7px !important;
+  }
+
+  /* Swipe hint above the entry table */
+  #entrySection::before {
+    content: "\2194  Swipe sideways to see every column";
+    position: sticky;
+    left: 0;
+    display: block;
+    width: max-content;
+    margin: 0 0 6px;
+    padding: 3px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    border-radius: 999px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+  }
+
+  /* Report header block: stack the three columns */
+  .report-head {
+    padding: 12px 14px 4px;
+  }
+
+  .report-head > .d-flex {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .report-head .text-end {
+    text-align: left !important;
+  }
+
+  .report-head h6 {
+    margin-top: 4px !important;
+    text-align: left;
+  }
+
+  /* Footer, back-to-top, notifications */
+  .app-footer {
+    margin-bottom: 80px !important;
+    text-align: center;
+  }
+
+  .back-to-top {
+    left: 14px;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    width: 44px;
+    height: 44px;
+  }
+
+  .toast-container {
+    left: 0;
+    right: 0;
+    width: auto;
+    margin: 0 !important;
+    padding: 10px !important;
+    padding-bottom: calc(10px + env(safe-area-inset-bottom)) !important;
+  }
+
+  .toast-container .app-toast {
+    width: 100%;
+  }
+
+  /* Suggestions list fits the screen */
+  .autocomplete-list {
+    max-width: calc(100vw - 32px);
+  }
+
+  /* Dialog buttons: full-width, easy to hit */
+  .app-modal .modal-footer {
+    flex-wrap: nowrap;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .app-modal .modal-footer .btn {
+    flex: 1 1 0;
+    min-height: 46px;
+  }
+
+  /* Lighter background on phones: fewer blurred layers for smooth scrolling */
+  .aurora {
+    filter: blur(48px);
+  }
+
+  .aurora-3,
+  .aurora-4 {
+    display: none;
+  }
+
+  .splash-title {
+    font-size: 21px;
+    padding: 0 20px;
+  }
+}
+
 /* Printing is always light, whichever theme is active on screen. */
 @media print {
 

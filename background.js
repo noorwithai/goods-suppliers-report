@@ -48,7 +48,9 @@
     canvas.style.height = height + "px";
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const target = Math.max(24, Math.min(80, Math.round((width * height) / 20000)));
+    // fewer nodes on small screens keeps phones smooth and the network uncluttered
+    const min = width < 768 ? 16 : 24;
+    const target = Math.max(min, Math.min(80, Math.round((width * height) / 20000)));
     while (nodes.length < target) nodes.push(makeNode());
     nodes.length = target;
     nodes.forEach(n => { n.x = Math.min(n.x, width); n.y = Math.min(n.y, height); });
@@ -175,6 +177,9 @@
   }, { passive: true });
 
   document.addEventListener("pointerleave", () => { pointer.active = false; });
+  // a finger lifting off the screen should not leave a "ghost" pointer behind
+  window.addEventListener("pointerup", e => { if (e.pointerType !== "mouse") pointer.active = false; }, { passive: true });
+  window.addEventListener("pointercancel", () => { pointer.active = false; }, { passive: true });
   window.addEventListener("blur", () => { pointer.active = false; });
 
   /* ---------- lifecycle ---------- */
