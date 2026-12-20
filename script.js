@@ -904,6 +904,41 @@ async function describeDatabase() {
 DB.onstatus = state => { setDbStatus(state); if (state === "saved") describeDatabase(); };
 DB.onerror = message => showToast(message);
 
+/* -------------------- Footer year -------------------- */
+const footerYear = document.getElementById("footerYear");
+if (footerYear) footerYear.textContent = new Date().getFullYear();
+
+/* -------------------- Back to top + scroll progress ring -------------------- */
+(function initBackToTop() {
+  const btn = document.getElementById("backToTop");
+  const ring = document.getElementById("backToTopRing");
+  if (!btn || !ring) return;
+  const circumference = 2 * Math.PI * 21;
+  ring.style.strokeDasharray = String(circumference);
+
+  let pending = false;
+  function update() {
+    pending = false;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    const progress = max > 0 ? Math.min(1, scrollY / max) : 0;
+    ring.style.strokeDashoffset = String(circumference * (1 - progress));
+    btn.classList.toggle("show", scrollY > 320);
+  }
+  window.addEventListener("scroll", () => {
+    if (!pending) { pending = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  btn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: reducedMotion() ? "auto" : "smooth" }));
+  update();
+})();
+
+/* -------------------- Keyboard shortcut: Ctrl/Cmd + S saves the report -------------------- */
+document.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "s") {
+    e.preventDefault();
+    saveSpecialist();
+  }
+});
+
 /* -------------------- Start-up: wait for the database, then render -------------------- */
 async function initApp() {
   await DB.ready;
