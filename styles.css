@@ -1,1 +1,739 @@
+/* ==========================================================================
+   Daily Report - Checking Goods
+   Application styles (loaded after Bootstrap 5.3 so these rules take precedence)
+   ========================================================================== */
 
+@import url('https://fonts.googleapis.com/css2?family=Reem+Kufi+Fun:wght@400..700&display=swap');
+
+/* ===== General & Background ===== */
+body {
+  font-size: 12px;
+  margin: 0;
+  padding: 10px;
+  /* glass-friendly background (not printed) */
+  background: linear-gradient(135deg, #dce9f9 0%, #f0f4fa 100%);
+  min-height: 100vh;
+}
+
+/* ===== Glassmorphism Toolbar ===== */
+.glass-card {
+  background: rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  padding: 10px;
+}
+
+.section-title {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .4px;
+  text-transform: uppercase;
+  color: rgba(0, 0, 0, .7);
+}
+
+.muted-hint {
+  font-size: 12px;
+  color: rgba(0, 0, 0, .6);
+}
+
+/* toolbar buttons */
+.glass-card .btn {
+  font-size: 12px;
+  font-weight: 600;
+  transition: all .18s ease;
+}
+
+.glass-card .btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* ===== Table (kept white for readability & printing) ===== */
+table {
+  border: 1px solid #000;
+  width: 100%;
+  border-collapse: collapse;
+  background-color: #fff;
+  page-break-inside: avoid;
+  font-size: 12px;
+}
+
+table th,
+table td {
+  border: 1px solid #000 !important;
+  text-align: center;
+  vertical-align: middle;
+  word-break: break-word;
+}
+
+table th {
+  background-color: #a0a0a0 !important;
+  font-weight: bold;
+}
+
+table td {
+  font-weight: 600 !important;
+  padding: 9.5px 3px !important;
+}
+
+/* Supplier name: bold */
+table td:nth-child(2) {
+  font-weight: 800 !important;
+}
+
+/* Supplier code: extra bold */
+table td:nth-child(3) {
+  font-weight: 900 !important;
+}
+
+table input {
+  width: 100%;
+  border: none;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 2px;
+  background-color: transparent;
+}
+
+/* Supplier name input: bold */
+table td:nth-child(2) input {
+  font-weight: 800 !important;
+}
+
+/* Supplier code input: extra bold */
+table td:nth-child(3) input {
+  font-weight: 900 !important;
+}
+
+/* Small inputs (header toolbar) */
+.no-print .input-group-text {
+  background: rgba(255, 255, 255, 0.65);
+  border-color: rgba(0, 0, 0, 0.12);
+  font-weight: 700;
+}
+
+.no-print .form-control {
+  border-color: rgba(0, 0, 0, 0.12);
+  font-weight: 600;
+}
+
+.no-print .form-control:focus {
+  box-shadow: 0 0 0 .2rem rgba(13, 110, 253, 0.15);
+  border-color: rgba(13, 110, 253, 0.35);
+}
+
+/* Saved report supplier preview pills */
+.pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(13, 110, 253, 0.08);
+  border: 1px solid rgba(13, 110, 253, 0.15);
+  font-size: 12px;
+  font-weight: 700;
+  margin: 0 4px 4px 0;
+  white-space: nowrap;
+}
+
+.pill.secondary {
+  background: rgba(0, 0, 0, 0.04);
+  border-color: rgba(0, 0, 0, 0.08);
+  font-weight: 700;
+}
+
+/* ===== Column widths ===== */
+.col-no {
+  width: 30px;
+}
+
+.col-name {
+  width: 160px;
+}
+
+.col-code {
+  width: 105px;
+}
+
+.col-invoice {
+  width: 140px;
+}
+
+.col-items {
+  width: 70px;
+}
+
+.col-qty {
+  width: 50px;
+}
+
+.col-qty-5 {
+  width: 90px;
+}
+
+.col-qty-wider {
+  width: 80px;
+}
+
+/* ===== Header, signature & misc ===== */
+.header-info p {
+  font-weight: bold;
+  font-size: 13px;
+  margin: 0;
+}
+
+.header-info span[contenteditable] {
+  border-bottom: 1px dotted #000;
+  padding: 0 2px;
+  min-width: 50px;
+  display: inline-block;
+}
+
+.signature {
+  margin-top: 28px;
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+  font-size: 14px;
+}
+
+.signature span {
+  border-top: 1px solid #000;
+  padding-top: 5px;
+  display: inline-block;
+  min-width: 180px;
+  text-align: center;
+}
+
+.page-number {
+  text-align: center;
+  font-weight: bold;
+  margin-bottom: 5px;
+}
+
+.no-print {
+  margin: 10px 0;
+}
+
+.page-break {
+  page-break-before: always;
+}
+
+/* autocomplete list */
+.autocomplete-list {
+  position: absolute;
+  border: 1px solid #ccc;
+  background: #fff;
+  z-index: 1000;
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+/* Admin panel glass look */
+#adminPanel {
+  background: rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+  padding: 12px;
+}
+
+/* ===== Print rules ===== */
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 5mm;
+    margin-top: 42px;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    /* ensure print is purely white */
+    background-color: white !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* hide UI-only elements when printing */
+  .no-print,
+  .glass-card {
+    display: none !important;
+  }
+
+  /* hide the data-entry table (we print combinedReports instead) */
+  #entrySection {
+    display: none !important;
+  }
+
+  table,
+  th,
+  td {
+    background: #fff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  tr {
+    page-break-inside: avoid;
+  }
+
+  table input {
+    display: none;
+  }
+
+  .with-dash td:empty::after {
+    content: "-";
+    display: block;
+  }
+
+  .flag-top-right {
+    display: none;
+  }
+
+  /* Force all elements to have white background */
+  * {
+    background-color: #ffffff !important;
+    background: #ffffff !important;
+  }
+
+  #combinedReports>div:last-child .page-break {
+    display: none !important;
+  }
+
+  /* Keep entire page content together (header, table, signature) - Mobile fix */
+  #combinedReports>div {
+    display: block;
+  }
+
+  /* Main wrapper that keeps header, page number, table, and signature together - Mobile fix */
+  .print-page-content {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    -webkit-break-inside: avoid !important;
+    display: block;
+    min-height: 0;
+  }
+
+  /* Prevent page break after header - Mobile fix */
+  .print-page-content>div:first-child {
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+    -webkit-break-after: avoid !important;
+    margin-bottom: 5px !important;
+    /* Reduce header spacing */
+  }
+
+  /* Prevent page break after page number - Mobile fix */
+  .page-number {
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+    -webkit-break-after: avoid !important;
+    page-break-before: avoid !important;
+    break-before: avoid !important;
+    -webkit-break-before: avoid !important;
+    margin-bottom: 5px !important;
+    /* Reduce page number spacing */
+  }
+
+  /* Prevent page break before table - Mobile fix */
+  .table-signature-wrapper {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    -webkit-break-inside: avoid !important;
+    page-break-before: avoid !important;
+    break-before: avoid !important;
+    -webkit-break-before: avoid !important;
+    display: block;
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  /* Keep signature on same page as table - prevent it from breaking to next page */
+  .signature {
+    page-break-before: avoid !important;
+    break-before: avoid !important;
+    -webkit-break-before: avoid !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    -webkit-break-inside: avoid !important;
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+    -webkit-break-after: avoid !important;
+    margin-top: 10px !important;
+    /* Further reduced for mobile */
+    margin-bottom: 0 !important;
+  }
+
+  /* Keep table and signature together - prevent page break right after table */
+  .table-signature-wrapper table {
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+    -webkit-break-after: avoid !important;
+    margin-bottom: 0 !important;
+  }
+
+  /* Reduce table row spacing to help fit signature */
+  .table-signature-wrapper table tbody tr:last-child {
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+    -webkit-break-after: avoid !important;
+  }
+
+  /* Make numbers stand out in print */
+  .print-number {
+    font-weight: 900 !important;
+  }
+
+  /* Supplier name: bold in print */
+  table td:nth-child(2) {
+    font-weight: 800 !important;
+  }
+
+  /* Supplier code: extra bold in print */
+  table td:nth-child(3) {
+    font-weight: 900 !important;
+  }
+
+  /* Store location: bigger font in print (label + value) */
+  .header-info .editableStore {
+    font-size: 18px !important;
+  }
+
+  .header-info .store-location-value {
+    font-weight: 500 !important;
+    text-decoration: none !important;
+    font-size: 24px !important;
+  }
+
+  /* Quality specialist: bigger font in print (label + value) */
+  .header-info .specialistNamePlaceholder {
+    font-size: 18px !important;
+  }
+
+  .header-info #specialistNamePlaceholder {
+    font-size: 20px !important;
+  }
+}
+
+/* Pakistan flag top-right */
+.flag-top-right {
+  position: fixed;
+  top: -3px;
+  right: 15px;
+  width: 100px;
+  /* adjust size */
+  height: auto;
+  z-index: 9999;
+  margin-top: -15px;
+  pointer-events: none;
+  /* prevents blocking clicks below */
+}
+
+.header-info .specialistNamePlaceholder {
+  margin-top: 8px !important;
+}
+
+.header-info #specialistNamePlaceholder {
+  margin-left: 8px !important;
+  font-size: 14px;
+}
+
+.header-info .editableStore {
+  margin-top: 8px !important;
+  font-weight: 700;
+}
+
+/* Store location value (applies to header + generated print report) */
+.header-info .store-location-value {
+  margin-left: 8px !important;
+  font-size: 19px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+/* Numbers: default (screen) */
+.print-number {
+  font-weight: 800;
+}
+
+
+img {
+  width: 280px;
+  height: 290px;
+  border: none;
+  opacity: 1;
+  transition: opacity 1.5s ease-in-out;
+}
+
+
+/* ==========================================================================
+   3D & motion (screen only)
+   Everything below is wrapped in @media screen and never targets
+   #combinedReports, so the generated / printed report is unaffected.
+   ========================================================================== */
+@media screen {
+
+  /* ----- Animated backdrop with floating 3D orbs ----- */
+  body {
+    background-size: 200% 200%;
+    animation: bgShift 24s ease-in-out infinite alternate;
+    perspective: 1400px;
+    overflow-x: hidden;
+  }
+
+  body::before,
+  body::after {
+    content: "";
+    position: fixed;
+    z-index: -1;
+    border-radius: 50%;
+    pointer-events: none;
+    filter: blur(2px);
+  }
+
+  body::before {
+    width: 340px;
+    height: 340px;
+    top: 14%;
+    left: -110px;
+    background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, .95), rgba(120, 170, 255, .45) 42%, rgba(60, 110, 220, .12) 72%, transparent 74%);
+    animation: orbFloatA 14s ease-in-out infinite;
+  }
+
+  body::after {
+    width: 260px;
+    height: 260px;
+    bottom: 6%;
+    right: -80px;
+    background: radial-gradient(circle at 34% 30%, rgba(255, 255, 255, .95), rgba(150, 120, 255, .35) 44%, rgba(110, 80, 220, .10) 72%, transparent 74%);
+    animation: orbFloatB 18s ease-in-out infinite;
+  }
+
+  /* ----- Glass cards: layered depth, pointer tilt, light sheen ----- */
+  .glass-card {
+    --rx: 0deg;
+    --ry: 0deg;
+    --mx: 50%;
+    --my: 0%;
+    position: relative;
+    transform-style: preserve-3d;
+    transform: perspective(1100px) rotateX(var(--rx)) rotateY(var(--ry));
+    transition: transform .25s ease-out, box-shadow .25s ease-out;
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, .7) inset,
+      0 2px 4px rgba(20, 50, 110, .06),
+      0 10px 24px rgba(20, 50, 110, .10),
+      0 28px 48px rgba(20, 50, 110, .08);
+    animation: cardIn .7s cubic-bezier(.2, .8, .2, 1) backwards;
+    will-change: transform;
+  }
+
+  .glass-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(420px circle at var(--mx) var(--my), rgba(255, 255, 255, .28), transparent 60%);
+    opacity: 0;
+    transition: opacity .3s;
+  }
+
+  .glass-card:hover::before {
+    opacity: 1;
+  }
+
+  .glass-card:hover {
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, .8) inset,
+      0 4px 8px rgba(20, 50, 110, .08),
+      0 18px 36px rgba(20, 50, 110, .14),
+      0 40px 70px rgba(20, 50, 110, .12);
+  }
+
+  .no-print.mt-3 .glass-card {
+    animation-delay: .12s;
+  }
+
+  #adminPanel {
+    box-shadow: 0 10px 28px rgba(20, 50, 110, .12), 0 1px 0 rgba(255, 255, 255, .7) inset;
+    animation: cardIn .45s cubic-bezier(.2, .8, .2, 1) backwards;
+  }
+
+  /* ----- 3D push-buttons ----- */
+  .glass-card .btn {
+    position: relative;
+    top: 0;
+    transform: translateZ(0);
+    border-bottom-width: 1px;
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, .35) inset,
+      0 4px 0 rgba(0, 0, 0, .22),
+      0 8px 14px rgba(0, 0, 0, .14);
+    transition: transform .15s ease, box-shadow .15s ease, top .15s ease, filter .15s ease;
+  }
+
+  .glass-card .btn:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.06);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, .4) inset,
+      0 6px 0 rgba(0, 0, 0, .22),
+      0 14px 20px rgba(0, 0, 0, .16);
+  }
+
+  .glass-card .btn:active {
+    transform: translateY(3px);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, .3) inset,
+      0 1px 0 rgba(0, 0, 0, .25),
+      0 2px 4px rgba(0, 0, 0, .18);
+  }
+
+  .glass-card .btn[class*="btn-outline"] {
+    background-color: rgba(255, 255, 255, .55);
+  }
+
+  .glass-card .btn[class*="btn-outline"]:hover {
+    background-color: var(--bs-btn-hover-bg);
+  }
+
+  .glass-card .btn i {
+    display: inline-block;
+    transition: transform .25s ease;
+  }
+
+  .glass-card .btn:hover i {
+    transform: translateZ(8px) scale(1.25) rotate(-6deg);
+  }
+
+  /* ----- Inputs: soft lift on focus ----- */
+  .no-print .input-group {
+    transition: transform .2s ease, box-shadow .2s ease;
+    border-radius: .375rem;
+    box-shadow: 0 3px 8px rgba(20, 50, 110, .08);
+  }
+
+  .no-print .input-group:focus-within {
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 10px 20px rgba(20, 50, 110, .16);
+  }
+
+  /* ----- Hanging, swaying 3D flag ----- */
+  .flag-top-right {
+    transform-origin: 50% 0;
+    transform: perspective(700px) rotateY(0deg);
+    animation: flagSway 7s ease-in-out infinite;
+    filter: drop-shadow(0 12px 10px rgba(20, 40, 90, .28));
+  }
+
+  /* ----- Entry table (on-screen data entry only) ----- */
+  #entrySection {
+    animation: cardIn .8s .25s cubic-bezier(.2, .8, .2, 1) backwards;
+  }
+
+  #entrySection table {
+    box-shadow: 0 14px 34px rgba(20, 50, 110, .16), 0 2px 6px rgba(20, 50, 110, .10);
+    border-radius: 6px;
+  }
+
+  #reportTable tbody tr {
+    animation: rowSlide .6s cubic-bezier(.2, .8, .2, 1) backwards;
+    transition: box-shadow .2s ease, background-color .2s ease;
+  }
+
+  #reportTable tbody tr:nth-child(1) { animation-delay: .35s; }
+  #reportTable tbody tr:nth-child(2) { animation-delay: .40s; }
+  #reportTable tbody tr:nth-child(3) { animation-delay: .45s; }
+  #reportTable tbody tr:nth-child(4) { animation-delay: .50s; }
+  #reportTable tbody tr:nth-child(5) { animation-delay: .55s; }
+  #reportTable tbody tr:nth-child(6) { animation-delay: .60s; }
+  #reportTable tbody tr:nth-child(7) { animation-delay: .65s; }
+  #reportTable tbody tr:nth-child(8) { animation-delay: .70s; }
+  #reportTable tbody tr:nth-child(9) { animation-delay: .75s; }
+  #reportTable tbody tr:nth-child(10) { animation-delay: .80s; }
+  #reportTable tbody tr:nth-child(11) { animation-delay: .85s; }
+  #reportTable tbody tr:nth-child(12) { animation-delay: .90s; }
+
+  #reportTable tbody tr:hover td {
+    background-color: #eaf2ff;
+  }
+
+  #reportTable tbody tr:focus-within td {
+    background-color: #fff8dc;
+  }
+
+  /* ----- Saved reports / suppliers rows drop in ----- */
+  #reportsTableBody tr,
+  #adminTableBody tr {
+    transform-origin: 50% 0;
+    animation: rowIn .5s cubic-bezier(.2, .8, .2, 1) backwards;
+  }
+
+  .pill {
+    transition: transform .2s ease, box-shadow .2s ease;
+    box-shadow: 0 2px 0 rgba(13, 110, 253, .18);
+  }
+
+  .pill:hover {
+    transform: translateY(-2px) scale(1.06);
+    box-shadow: 0 6px 12px rgba(13, 110, 253, .22);
+  }
+
+  /* ----- Keyframes ----- */
+  @keyframes bgShift {
+    from { background-position: 0% 0%; }
+    to   { background-position: 100% 100%; }
+  }
+
+  @keyframes orbFloatA {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+    50%      { transform: translate3d(70px, -50px, 0) scale(1.12); }
+  }
+
+  @keyframes orbFloatB {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+    50%      { transform: translate3d(-90px, 40px, 0) scale(.9); }
+  }
+
+  @keyframes cardIn {
+    from { opacity: 0; transform: perspective(1100px) translateY(28px) rotateX(-14deg) scale(.97); }
+    to   { opacity: 1; transform: perspective(1100px) translateY(0) rotateX(0deg) rotateY(0deg) scale(1); }
+  }
+
+  @keyframes rowIn {
+    from { opacity: 0; transform: perspective(700px) rotateX(-55deg) translateY(-10px); }
+    to   { opacity: 1; transform: perspective(700px) rotateX(0) translateY(0); }
+  }
+
+  @keyframes rowSlide {
+    from { opacity: 0; transform: translateY(-12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes flagSway {
+    0%, 100% { transform: perspective(700px) rotateY(-14deg) rotateZ(-1.5deg) translateY(0); }
+    50%      { transform: perspective(700px) rotateY(14deg) rotateZ(1.5deg) translateY(5px); }
+  }
+}
+
+/* Respect users who prefer less motion */
+@media screen and (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .glass-card {
+    transform: none !important;
+  }
+}
