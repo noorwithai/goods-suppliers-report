@@ -4,6 +4,7 @@
    ========================================================================== */
 
 @import url('https://fonts.googleapis.com/css2?family=Reem+Kufi+Fun:wght@400..700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
 
 /* ===== General & Background ===== */
 body {
@@ -735,5 +736,582 @@ img {
 
   .glass-card {
     transform: none !important;
+  }
+}
+
+
+/* ==========================================================================
+   Brand header, summary tiles, polish and dark mode (screen only)
+   The generated report (#combinedReports) is pinned to the light Bootstrap
+   theme in the markup, and none of the rules below target it for print.
+   ========================================================================== */
+
+/* The generated report always uses the light palette, in every theme. */
+#combinedReports {
+  color: var(--bs-body-color);
+}
+
+/* Dropdown suggestions have an inline white background: keep their text dark. */
+.autocomplete-list {
+  color: #212529;
+}
+
+@media screen {
+
+  :root {
+    --brand-font: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --card-bg: rgba(255, 255, 255, .42);
+    --card-border: rgba(255, 255, 255, .7);
+    --sheen: rgba(255, 255, 255, .28);
+    --ink-soft: rgba(15, 27, 61, .62);
+    --tile-shadow: 0 10px 26px rgba(20, 50, 110, .12), 0 2px 5px rgba(20, 50, 110, .08);
+  }
+
+  [data-bs-theme="dark"] {
+    --card-bg: rgba(16, 26, 46, .62);
+    --card-border: rgba(255, 255, 255, .09);
+    --sheen: rgba(120, 160, 255, .12);
+    --ink-soft: rgba(226, 234, 255, .65);
+    --tile-shadow: 0 14px 30px rgba(0, 0, 0, .38), 0 2px 6px rgba(0, 0, 0, .3);
+  }
+
+  /* ----- Brand header ----- */
+  .brand-bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin: 4px 0 14px;
+    padding: 18px 150px 18px 22px;
+    border-radius: 20px;
+    color: #fff;
+    overflow: hidden;
+    overflow: clip;
+    background: linear-gradient(115deg, #0b1f45 0%, #1e4fa3 46%, #0ea5a4 100%);
+    background-size: 220% 220%;
+    box-shadow: 0 20px 44px rgba(20, 50, 110, .30), 0 1px 0 rgba(255, 255, 255, .28) inset;
+    animation: brandShift 16s ease-in-out infinite alternate, cardIn .7s cubic-bezier(.2, .8, .2, 1) backwards;
+  }
+
+  [data-bs-theme="dark"] .brand-bar {
+    background: linear-gradient(115deg, #070d1b 0%, #15337a 50%, #0b7f86 100%);
+    background-size: 220% 220%;
+    box-shadow: 0 22px 46px rgba(0, 0, 0, .5), 0 1px 0 rgba(255, 255, 255, .12) inset;
+  }
+
+  .brand-bar::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .20) 50%, transparent 65%);
+    transform: translateX(-120%);
+    animation: brandShine 7s ease-in-out 1.2s infinite;
+  }
+
+  .brand-bar::after {
+    content: "";
+    position: absolute;
+    right: -50px;
+    top: -70px;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, .30), rgba(255, 255, 255, 0) 68%);
+  }
+
+  .brand-badge {
+    flex: 0 0 auto;
+    width: 58px;
+    height: 58px;
+    display: grid;
+    place-items: center;
+    font-size: 30px;
+    border-radius: 16px;
+    background: linear-gradient(145deg, rgba(255, 255, 255, .32), rgba(255, 255, 255, .08));
+    border: 1px solid rgba(255, 255, 255, .38);
+    box-shadow: 0 10px 22px rgba(0, 0, 0, .28), 0 1px 0 rgba(255, 255, 255, .5) inset;
+    animation: badgeFloat 5s ease-in-out infinite;
+  }
+
+  .brand-text h1 {
+    margin: 0;
+    font-family: var(--brand-font);
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -.2px;
+    line-height: 1.15;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, .25);
+  }
+
+  .brand-text p {
+    margin: 4px 0 0;
+    font-family: var(--brand-font);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .6px;
+    text-transform: uppercase;
+    opacity: .88;
+  }
+
+  .brand-dot {
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    margin: 0 8px 2px;
+    border-radius: 50%;
+    background: #5eead4;
+    box-shadow: 0 0 10px #5eead4;
+  }
+
+  /* ----- Database status chip ----- */
+  .db-chip {
+    position: relative;
+    z-index: 1;
+    margin-left: auto;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 14px;
+    font-family: var(--brand-font);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .4px;
+    color: #fff;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, .35);
+    background: rgba(255, 255, 255, .14);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, .18), 0 1px 0 rgba(255, 255, 255, .25) inset;
+    cursor: default;
+  }
+
+  .db-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #34d399;
+    box-shadow: 0 0 0 0 rgba(52, 211, 153, .7);
+    animation: dbPulse 2.4s ease-out infinite;
+  }
+
+  .db-chip[data-state="saving"] .db-dot {
+    background: #fbbf24;
+    animation-duration: .7s;
+  }
+
+  .db-chip[data-state="error"] .db-dot {
+    background: #f87171;
+    animation: none;
+  }
+
+  @keyframes dbPulse {
+    0%   { box-shadow: 0 0 0 0 rgba(52, 211, 153, .65); }
+    80%  { box-shadow: 0 0 0 9px rgba(52, 211, 153, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+  }
+
+  /* ----- Theme toggle ----- */
+  .theme-toggle {
+    position: relative;
+    z-index: 1;
+    margin-left: 12px;
+    flex: 0 0 auto;
+    width: 74px;
+    height: 36px;
+    padding: 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #fff;
+    font-size: 15px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, .4);
+    background: rgba(255, 255, 255, .16);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, .22), 0 1px 0 rgba(255, 255, 255, .3) inset;
+    cursor: pointer;
+    transition: background .3s, transform .2s;
+  }
+
+  .theme-toggle:hover {
+    background: rgba(255, 255, 255, .26);
+    transform: translateY(-2px);
+  }
+
+  .theme-toggle:focus-visible {
+    outline: 3px solid #5eead4;
+    outline-offset: 3px;
+  }
+
+  .theme-toggle i {
+    position: relative;
+    z-index: 2;
+    transition: opacity .3s, transform .4s;
+  }
+
+  .theme-knob {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #fff, #cfd8ee);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, .35);
+    transition: transform .4s cubic-bezier(.3, 1.4, .5, 1), background .3s;
+  }
+
+  .theme-toggle .bi-sun-fill {
+    color: #b45309;
+  }
+
+  .theme-toggle .bi-moon-stars-fill {
+    opacity: .85;
+  }
+
+  [data-bs-theme="dark"] .theme-knob {
+    transform: translateX(38px);
+    background: linear-gradient(145deg, #1e293b, #0b1220);
+  }
+
+  [data-bs-theme="dark"] .theme-toggle .bi-sun-fill {
+    color: #fff;
+    opacity: .85;
+  }
+
+  [data-bs-theme="dark"] .theme-toggle .bi-moon-stars-fill {
+    color: #fde68a;
+    opacity: 1;
+  }
+
+  /* ----- Summary tiles ----- */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin: 0 0 14px;
+  }
+
+  .stat-tile {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: var(--tile-shadow);
+    transition: transform .25s cubic-bezier(.2, .8, .2, 1), box-shadow .25s;
+    animation: cardIn .7s cubic-bezier(.2, .8, .2, 1) backwards;
+  }
+
+  .stat-tile:nth-child(1) { animation-delay: .08s; }
+  .stat-tile:nth-child(2) { animation-delay: .16s; }
+  .stat-tile:nth-child(3) { animation-delay: .24s; }
+  .stat-tile:nth-child(4) { animation-delay: .32s; }
+
+  .stat-tile:hover {
+    transform: translateY(-5px) perspective(700px) rotateX(3deg);
+    box-shadow: 0 22px 40px rgba(20, 50, 110, .2), 0 3px 8px rgba(20, 50, 110, .1);
+  }
+
+  [data-bs-theme="dark"] .stat-tile:hover {
+    box-shadow: 0 22px 44px rgba(0, 0, 0, .5);
+  }
+
+  .stat-icon {
+    flex: 0 0 auto;
+    width: 46px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+    color: #fff;
+    border-radius: 14px;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, .2), 0 1px 0 rgba(255, 255, 255, .4) inset;
+    background: linear-gradient(145deg, #3b82f6, #1d4ed8);
+    transition: transform .3s;
+  }
+
+  .stat-tile:hover .stat-icon {
+    transform: rotate(-8deg) scale(1.1);
+  }
+
+  .stat-tile:nth-child(2) .stat-icon { background: linear-gradient(145deg, #2dd4bf, #0f766e); }
+  .stat-tile:nth-child(3) .stat-icon { background: linear-gradient(145deg, #a78bfa, #6d28d9); }
+  .stat-tile:nth-child(4) .stat-icon { background: linear-gradient(145deg, #fbbf24, #d97706); }
+
+  .stat-value {
+    font-family: var(--brand-font);
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-value-text {
+    font-size: 17px;
+    line-height: 1.25;
+    padding-top: 4px;
+  }
+
+  .stat-label {
+    margin-top: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .9px;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  /* ----- Cards & toolbar ----- */
+  .glass-card {
+    background: var(--card-bg);
+    border-color: var(--card-border);
+  }
+
+  .glass-card::before {
+    background: radial-gradient(420px circle at var(--mx) var(--my), var(--sheen), transparent 60%);
+  }
+
+  .section-title {
+    font-family: var(--brand-font);
+    font-size: 13px;
+    color: var(--bs-emphasis-color);
+  }
+
+  .muted-hint {
+    color: var(--ink-soft);
+  }
+
+  /* Report header block (date / store / specialist + title) */
+  .report-head {
+    margin: 14px 0 10px;
+    padding: 14px 18px 6px;
+    border-radius: 16px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-left: 5px solid #3b82f6;
+    box-shadow: var(--tile-shadow);
+    animation: cardIn .7s .2s cubic-bezier(.2, .8, .2, 1) backwards;
+  }
+
+  .report-head .page-number {
+    display: inline-block;
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 0 0 8px;
+    padding: 3px 16px;
+    border-radius: 999px;
+    color: #fff;
+    background: linear-gradient(135deg, #3b82f6, #7c3aed);
+    box-shadow: 0 6px 14px rgba(59, 130, 246, .35);
+  }
+
+  .no-print .header-info span[contenteditable] {
+    border-bottom-color: currentColor;
+    border-radius: 3px;
+    transition: background .2s;
+  }
+
+  .no-print .header-info span[contenteditable]:focus {
+    outline: none;
+    background: rgba(59, 130, 246, .14);
+  }
+
+  /* ----- Tables: gradient headers, softer grid ----- */
+  #reportTable thead th,
+  .glass-card table thead th,
+  #adminPanel table thead th {
+    background: linear-gradient(180deg, #1e4fa3, #14346d) !important;
+    color: #fff;
+    border-color: rgba(255, 255, 255, .22) !important;
+    letter-spacing: .2px;
+  }
+
+  .glass-card table td,
+  #adminPanel table td {
+    border-color: rgba(15, 27, 61, .18) !important;
+  }
+
+  [data-bs-theme="dark"] #reportTable thead th,
+  [data-bs-theme="dark"] .glass-card table thead th,
+  [data-bs-theme="dark"] #adminPanel table thead th {
+    background: linear-gradient(180deg, #1b3a7a, #10224a) !important;
+    border-color: rgba(255, 255, 255, .16) !important;
+  }
+
+  [data-bs-theme="dark"] #reportTable td,
+  [data-bs-theme="dark"] #reportTable,
+  [data-bs-theme="dark"] .glass-card table td,
+  [data-bs-theme="dark"] #adminPanel table td {
+    border-color: rgba(255, 255, 255, .16) !important;
+  }
+
+  [data-bs-theme="dark"] #entrySection table {
+    background-color: #0f1a2e;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, .5);
+  }
+
+  [data-bs-theme="dark"] #reportTable tbody tr:hover td {
+    background-color: #17284a;
+  }
+
+  [data-bs-theme="dark"] #reportTable tbody tr:focus-within td {
+    background-color: #3a2f12;
+  }
+
+  #reportTable tbody td:first-child {
+    font-weight: 800 !important;
+    color: #1e4fa3;
+  }
+
+  [data-bs-theme="dark"] #reportTable tbody td:first-child {
+    color: #8db4ff;
+  }
+
+  /* ----- Controls in dark mode ----- */
+  [data-bs-theme="dark"] .no-print .input-group-text {
+    background: rgba(255, 255, 255, .08);
+    border-color: rgba(255, 255, 255, .16);
+    color: #dbe6ff;
+  }
+
+  [data-bs-theme="dark"] .no-print .form-control {
+    background-color: rgba(7, 13, 27, .65);
+    border-color: rgba(255, 255, 255, .16);
+    color: #eaf0ff;
+  }
+
+  [data-bs-theme="dark"] .no-print .form-control::placeholder {
+    color: rgba(226, 234, 255, .45);
+  }
+
+  [data-bs-theme="dark"] .glass-card .btn[class*="btn-outline"] {
+    background-color: rgba(255, 255, 255, .06);
+  }
+
+  [data-bs-theme="dark"] .glass-card .btn-outline-dark {
+    --bs-btn-color: #e6ecff;
+    --bs-btn-border-color: rgba(255, 255, 255, .55);
+    --bs-btn-hover-color: #0b1220;
+    --bs-btn-hover-bg: #e6ecff;
+    --bs-btn-hover-border-color: #e6ecff;
+    --bs-btn-active-color: #0b1220;
+    --bs-btn-active-bg: #e6ecff;
+  }
+
+  [data-bs-theme="dark"] .glass-card table,
+  [data-bs-theme="dark"] #adminPanel table {
+    border-color: rgba(255, 255, 255, .16);
+  }
+
+  [data-bs-theme="dark"] .glass-card .btn[class*="btn-outline"]:hover {
+    background-color: var(--bs-btn-hover-bg);
+  }
+
+  [data-bs-theme="dark"] .glass-card .btn {
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, .18) inset,
+      0 4px 0 rgba(0, 0, 0, .55),
+      0 8px 14px rgba(0, 0, 0, .4);
+  }
+
+  [data-bs-theme="dark"] .glass-card .btn:active {
+    box-shadow: 0 1px 0 rgba(0, 0, 0, .6), 0 2px 4px rgba(0, 0, 0, .5);
+  }
+
+  [data-bs-theme="dark"] #adminPanel {
+    background: rgba(16, 26, 46, .78);
+    border-color: rgba(255, 255, 255, .1);
+  }
+
+  [data-bs-theme="dark"] .pill {
+    background: rgba(96, 165, 250, .16);
+    border-color: rgba(96, 165, 250, .35);
+    color: #cfe0ff;
+  }
+
+  [data-bs-theme="dark"] .pill.secondary {
+    background: rgba(255, 255, 255, .08);
+    border-color: rgba(255, 255, 255, .16);
+  }
+
+  [data-bs-theme="dark"] .flag-top-right {
+    filter: drop-shadow(0 12px 14px rgba(0, 0, 0, .6));
+  }
+
+  /* ----- Dark page background and orbs ----- */
+  [data-bs-theme="dark"] body {
+    background-image: linear-gradient(135deg, #060b17 0%, #0d1a33 52%, #12284a 100%);
+  }
+
+  [data-bs-theme="dark"] body::before {
+    background: radial-gradient(circle at 32% 28%, rgba(160, 190, 255, .55), rgba(60, 100, 220, .30) 42%, rgba(30, 60, 160, .10) 72%, transparent 74%);
+  }
+
+  [data-bs-theme="dark"] body::after {
+    background: radial-gradient(circle at 34% 30%, rgba(200, 170, 255, .45), rgba(120, 80, 230, .25) 44%, rgba(80, 50, 180, .10) 72%, transparent 74%);
+  }
+
+  /* Dark mode: show the generated report as a white sheet of paper */
+  [data-bs-theme="dark"] #combinedReports>div:not(.page-break) {
+    margin: 14px 0;
+    padding: 16px;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, .5);
+  }
+
+  /* Smooth theme switch */
+  body,
+  .glass-card,
+  .stat-tile,
+  .report-head,
+  #adminPanel {
+    transition: background-color .35s ease, border-color .35s ease, color .35s ease, box-shadow .25s ease, transform .25s ease;
+  }
+
+  /* ----- Extra keyframes ----- */
+  @keyframes brandShift {
+    from { background-position: 0% 50%; }
+    to   { background-position: 100% 50%; }
+  }
+
+  @keyframes brandShine {
+    0%, 55% { transform: translateX(-120%); }
+    100%    { transform: translateX(120%); }
+  }
+
+  @keyframes badgeFloat {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50%      { transform: translateY(-5px) rotate(3deg); }
+  }
+}
+
+@media screen and (prefers-reduced-motion: reduce) {
+
+  .brand-bar::before {
+    display: none;
+  }
+}
+
+/* Printing is always light, whichever theme is active on screen. */
+@media print {
+
+  html,
+  html[data-bs-theme] {
+    color-scheme: light !important;
+    background: #fff !important;
   }
 }

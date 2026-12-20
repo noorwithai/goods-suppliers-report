@@ -11,6 +11,8 @@ No build step, no backend, no installation — it runs entirely in the browser a
 - **Supplier management** — view and delete saved suppliers, with backup/restore to a JSON file. Starter suppliers are loaded from `supplier.json`.
 - **Saved reports** — save, search, reload and delete reports. Export/import them as JSON to move between devices.
 - **Print-ready output** — *Generate* / *Print* combines all saved reports into A4-landscape pages, each with its own header, page number, table and signature line.
+- **Dark mode** — switch themes with the sun/moon toggle in the header. Your choice is remembered. Printing is always light, so printed reports look the same in either theme.
+- **Dashboard tiles** — live counts of saved reports, suppliers, the current page and the report date.
 - **Keyboard navigation** — move between table cells with the arrow keys, Excel-style.
 
 ## Getting started
@@ -41,18 +43,32 @@ python -m http.server 8000
 | --- | --- |
 | `index.html` | Page markup |
 | `styles.css` | Screen and print styles |
-| `script.js` | Application logic (pagination, suppliers, storage, report generation) |
+| `db.js` | Database layer (IndexedDB, one-time migration, localStorage fallback) |
+| `script.js` | Application logic (pagination, suppliers, report generation) |
 | `supplier.json` | Starter supplier list (`code` → `name`) |
-| `wao-removebg-preview.png` | Header image |
+| `wao-removebg-preview.png`, `logo-removebg-preview.png` | Header images (the banner alternates between the two every minute) |
 
-## Data & privacy
+## Database
 
-All data stays in your browser's `localStorage` (`suppliers` and `specialistsData` keys). Nothing is sent to a server. Clearing site data removes it, so export a backup regularly.
+Data is stored in a real database, **IndexedDB**, built into every modern browser. There is nothing to install or configure.
+
+| Table | Contents |
+| --- | --- |
+| `suppliers` | `code` → `name` |
+| `reports` | Saved daily reports (header details and all table rows) |
+| `meta` | Internal flags, e.g. the one-time migration marker |
+
+- **Automatic migration** — reports and suppliers saved by earlier versions (in `localStorage`) are copied into the database the first time the new version opens. This happens once.
+- **Fast and durable** — much larger than `localStorage`, writes are ordered, and the app asks the browser to protect the data from automatic clean-up.
+- **Live status** — the *Database* chip in the header shows *Saving… / Saved* and, on hover, what is stored and how much space it uses.
+- **Fallback** — if a browser blocks IndexedDB (some private modes), the app transparently uses `localStorage` instead.
+
+Data stays in *your browser on this device* and nothing is sent to a server. Clearing site data removes it, so use **Export** (reports) and **Backup** (suppliers) regularly, and to move data to another computer.
 
 ## Tech
 
 HTML, CSS and vanilla JavaScript, with [Bootstrap 5.3](https://getbootstrap.com/) and [Bootstrap Icons](https://icons.getbootstrap.com/) loaded from a CDN (an internet connection is required on first load).
 
-## Known issues
+## Customising the logo
 
-- `script.js` rotates the header image to `logo-removebg-preview.png`, which is not included in the repository. Add that file next to `index.html` to complete the rotation.
+`logo-removebg-preview.png` is a placeholder emblem. To use your own, replace it with a PNG of the same name (the banner is shown at 100 px wide, so a transparent 408 × 612 image works well).

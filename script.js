@@ -70,6 +70,7 @@ storeInput.value = (document.getElementById("editableStore").innerText || "جَ�
 
 reportDateInput.addEventListener("change", () => {
   editableDate.innerText = formatHumanDateFromISO(reportDateInput.value);
+  updateStats();
 });
 
 specialistNameInput.addEventListener("input", () => {
@@ -85,31 +86,36 @@ function updateNumbers() {
     row.cells[0].innerText = index + 1 + (currentSet * 12);
   });
   document.getElementById("setInfo").innerText = `Page ${currentSet + 1}`;
+  updateStats();
 }
 function nextSet() { currentSet++; updateNumbers(); }
 function resetNumbers() { currentSet = 0; updateNumbers(); }
 function clearTable() { document.querySelectorAll("#reportTable tbody tr input").forEach(i => i.value = ""); }
 
-/* -------------------- SUPPLIERS STORAGE -------------------- */
-let suppliers = JSON.parse(localStorage.getItem("suppliers")) || {}; // code -> name
+/* -------------------- SUPPLIERS (stored in the database, see db.js) -------------------- */
+let suppliers = {}; // code -> name; loaded from the database in initApp()
+
+function persistSuppliers() { DB.saveSuppliers(suppliers); }
 
 // Seed/merge suppliers from supplier.json (if present) for a more professional out-of-box experience.
-// This does not overwrite existing localStorage suppliers unless keys are missing.
-fetch("supplier.json")
-  .then(r => r.ok ? r.json() : null)
-  .then(data => {
-    if (!data || typeof data !== "object" || Array.isArray(data)) return;
-    let changed = false;
-    Object.entries(data).forEach(([code, name]) => {
-      if (!suppliers[code] && name) {
-        suppliers[code] = String(name);
-        changed = true;
-      }
-    });
-    if (changed) localStorage.setItem("suppliers", JSON.stringify(suppliers));
-    refreshAdminPanel();
-  })
-  .catch(() => { /* ignore if file missing */ });
+// This never overwrites suppliers already in the database; it only adds missing codes.
+function seedSuppliersFromFile() {
+  return fetch("supplier.json")
+    .then(r => r.ok ? r.json() : null)
+    .then(data => {
+      if (!data || typeof data !== "object" || Array.isArray(data)) return;
+      let changed = false;
+      Object.entries(data).forEach(([code, name]) => {
+        if (!suppliers[code] && name) {
+          suppliers[code] = String(name);
+          changed = true;
+        }
+      });
+      if (changed) persistSuppliers();
+      refreshAdminPanel();
+    })
+    .catch(() => { /* ignore if file missing */ });
+}
 
 // Save supplier pair (called when either name/code blurred or when selecting suggestion)
 function saveSupplierPair(input) {
@@ -118,7 +124,7 @@ function saveSupplierPair(input) {
   const code = row.cells[2].querySelector("input").value.trim();
   if (name && code) {
     suppliers[code] = name;
-    localStorage.setItem("suppliers", JSON.stringify(suppliers));
+    persistSuppliers();
     refreshAdminPanel();
   }
 }
@@ -214,12 +220,13 @@ function refreshAdminPanel() {
       <td><button class="btn btn-sm btn-danger" onclick="deleteSupplier(${jsArg(code)})">Delete</button></td>`;
     tbody.appendChild(tr);
   });
+  updateStats();
 }
 
 function deleteSupplier(code) {
   if (confirm("Delete supplier with code: " + code + "?")) {
     delete suppliers[code];
-    localStorage.setItem("suppliers", JSON.stringify(suppliers));
+    persistSuppliers();
     refreshAdminPanel();
   }
 }
@@ -242,7 +249,7 @@ function restoreSuppliers(event) {
       const imported = JSON.parse(e.target.result);
       if (typeof imported === "object" && !Array.isArray(imported)) {
         suppliers = imported;
-        localStorage.setItem("suppliers", JSON.stringify(suppliers));
+        persistSuppliers();
         refreshAdminPanel();
         alert("Suppliers restored!");
       } else alert("Invalid file!");
@@ -264,10 +271,10 @@ function showToast(message) {
 
 /* -------------------- REPORT STORAGE (professional save/load) -------------------- */
 function getStoredReports() {
-  return JSON.parse(localStorage.getItem("specialistsData")) || [];
+  return DB.getReports();
 }
 function setStoredReports(reports) {
-  localStorage.setItem("specialistsData", JSON.stringify(reports));
+  DB.saveReports(reports);
   refreshReportsTable();
 }
 function uid() {
@@ -433,7 +440,7 @@ function importReports(event) {
 function generateCombinedReport() {
   const container = document.getElementById("combinedReports");
   container.innerHTML = "";
-  const specialistsData = JSON.parse(localStorage.getItem("specialistsData")) || [];
+  const specialistsData = getStoredReports();
   if (!specialistsData.length) { showToast("No saved reports to generate."); return; }
 
   // Prefer the current on-screen store input when printing (so changes print immediately)
@@ -537,7 +544,7 @@ window.addEventListener("beforeprint", () => {
 /* -------------------- CLEAR ALL SPECIALISTS -------------------- */
 function clearAllSpecialists() {
   if (confirm("Clear ALL saved specialists’ reports?")) {
-    localStorage.removeItem("specialistsData");
+    DB.saveReports([]);
     clearTable();
     document.getElementById("combinedReports").innerHTML = "";
     resetNumbers();
@@ -601,9 +608,6 @@ document.addEventListener('keydown', function (e) {
   }
 });
 
-/* -------------------- Initialize admin panel on load -------------------- */
-refreshAdminPanel();
-
 /* -------------------- Saved Reports Table -------------------- */
 const reportsTableBody = document.getElementById("reportsTableBody");
 const reportSearchInput = document.getElementById("reportSearchInput");
@@ -659,10 +663,10 @@ function refreshReportsTable() {
     `;
     reportsTableBody.appendChild(tr);
   });
+  updateStats();
 }
 
 reportSearchInput.addEventListener("input", refreshReportsTable);
-refreshReportsTable();
 
 /* -------------------- 3D pointer tilt for glass cards (screen only) -------------------- */
 (function initCardTilt() {
@@ -688,3 +692,106 @@ refreshReportsTable();
     });
   });
 })();
+
+/* -------------------- Summary tiles (screen only) -------------------- */
+function setCount(el, to) {
+  if (!el) return;
+  const from = parseInt(el.dataset.value || "0", 10);
+  el.dataset.value = String(to);
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || from === to) { el.textContent = to; return; }
+  const start = performance.now();
+  const duration = 600;
+  (function tick(now) {
+    const t = Math.min(1, (now - start) / duration);
+    const eased = 1 - Math.pow(1 - t, 3);
+    el.textContent = Math.round(from + (to - from) * eased);
+    if (t < 1 && el.dataset.value === String(to)) requestAnimationFrame(tick);
+  })(start);
+}
+
+function updateStats() {
+  let reports = 0;
+  try { reports = getStoredReports().length; } catch { /* database not ready yet */ }
+  setCount(document.getElementById("statReports"), reports);
+  setCount(document.getElementById("statSuppliers"), Object.keys(suppliers).length);
+  setCount(document.getElementById("statPage"), currentSet + 1);
+  const dateEl = document.getElementById("statDate");
+  if (dateEl) {
+    const iso = reportDateInput.value;
+    const [y, m, d] = iso ? iso.split("-").map(Number) : [];
+    dateEl.textContent = iso
+      ? `${d} ${new Date(y, m - 1, d).toLocaleString("default", { month: "short" })} ${y}`
+      : "—";
+  }
+}
+
+/* -------------------- Light / dark theme -------------------- */
+function applyTheme(theme) {
+  document.documentElement.setAttribute("data-bs-theme", theme);
+  const btn = document.getElementById("themeToggle");
+  if (btn) {
+    btn.setAttribute("aria-pressed", String(theme === "dark"));
+    btn.setAttribute("aria-label", theme === "dark" ? "Switch to light mode" : "Switch to dark mode");
+  }
+}
+
+function toggleTheme() {
+  const next = document.documentElement.getAttribute("data-bs-theme") === "dark" ? "light" : "dark";
+  try { localStorage.setItem("theme", next); } catch { /* storage unavailable */ }
+  applyTheme(next);
+}
+
+applyTheme(document.documentElement.getAttribute("data-bs-theme") === "dark" ? "dark" : "light");
+
+/* -------------------- Database status chip -------------------- */
+let dbStatusTimer = null;
+
+function setDbStatus(state) {
+  const chip = document.getElementById("dbChip");
+  const label = document.getElementById("dbChipLabel");
+  if (!chip || !label) return;
+  clearTimeout(dbStatusTimer);
+  chip.dataset.state = state;
+  if (state === "saving") label.textContent = "Saving…";
+  else if (state === "error") label.textContent = "Save failed";
+  else if (state === "saved") {
+    label.textContent = "Saved";
+    dbStatusTimer = setTimeout(() => setDbStatus("ready"), 1800);
+  } else {
+    label.textContent = DB.mode === "indexeddb" ? "Database" : "Browser storage";
+  }
+}
+
+async function describeDatabase() {
+  const chip = document.getElementById("dbChip");
+  if (!chip) return;
+  const c = DB.counts();
+  const info = await DB.storageInfo();
+  const mb = info.usage != null ? (info.usage / 1048576).toFixed(2) + " MB used" : "";
+  chip.title = [
+    DB.mode === "indexeddb" ? "IndexedDB database (stored in this browser)" : "localStorage fallback (IndexedDB unavailable)",
+    `${c.reports} report(s), ${c.suppliers} supplier(s)`,
+    mb,
+    info.persistent ? "Protected from automatic clean-up" : ""
+  ].filter(Boolean).join(" · ");
+}
+
+DB.onstatus = state => { setDbStatus(state); if (state === "saved") describeDatabase(); };
+DB.onerror = message => showToast(message);
+
+/* -------------------- Start-up: wait for the database, then render -------------------- */
+async function initApp() {
+  await DB.ready;
+  suppliers = DB.getSuppliers();
+  setDbStatus("ready");
+  refreshAdminPanel();
+  refreshReportsTable();
+  updateStats();
+  describeDatabase();
+  if (DB.migrated.reports || DB.migrated.suppliers) {
+    showToast(`Moved ${DB.migrated.reports} report(s) and ${DB.migrated.suppliers} supplier(s) into the database.`);
+  }
+  await seedSuppliersFromFile();
+}
+
+initApp();
