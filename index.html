@@ -12,6 +12,9 @@
     (function () {
       try { document.documentElement.setAttribute("data-bs-theme", localStorage.getItem("theme") === "dark" ? "dark" : "light"); }
       catch (e) { document.documentElement.setAttribute("data-bs-theme", "light"); }
+      // Hold entrance animations behind the loading screen (released by script.js; fail-safe after 4 s)
+      document.documentElement.classList.add("app-booting");
+      setTimeout(function () { document.documentElement.classList.remove("app-booting"); }, 4000);
     })();
   </script>
 
@@ -24,6 +27,16 @@
 </head>
 
 <body>
+  <!-- ===== Loading screen (screen only) ===== -->
+  <div id="splash" class="splash no-print" aria-hidden="true">
+    <div class="splash-inner">
+      <div class="splash-badge"><i class="bi bi-clipboard2-check"></i></div>
+      <div class="splash-title">Daily Goods Receiving Report</div>
+      <div class="splash-sub">Makhazen Alenayah <span class="brand-dot"></span> Quality Section</div>
+      <div class="splash-bar"><span></span></div>
+    </div>
+  </div>
+
   <div id="topProgress" class="top-progress active no-print" aria-hidden="true"></div>
 
   <!-- ===== Animated background (screen only) ===== -->
@@ -46,7 +59,7 @@
     <header class="brand-bar no-print">
       <div class="brand-badge"><i class="bi bi-clipboard2-check"></i></div>
       <div class="brand-text">
-        <h1>Daily Goods Receiving Report</h1>
+        <h1 class="title-reveal" aria-label="Daily Goods Receiving Report"><span>Daily</span> <span>Goods</span> <span>Receiving</span> <span>Report</span></h1>
         <p>Makhazen Alenayah <span class="brand-dot"></span> Quality Section</p>
       </div>
       <div id="dbChip" class="db-chip" data-state="ready" title="Database">
@@ -133,7 +146,17 @@
     <!-- ===== Admin Panel (hidden by default) ===== -->
     <div class="no-print">
       <div id="adminPanel" style="display:none; margin-top:10px;">
-        <h6 class="fw-bold mb-2">Saved Suppliers</h6>
+        <div class="admin-head">
+          <div>
+            <h6 class="fw-bold mb-0"><i class="bi bi-people me-1"></i> Saved Suppliers</h6>
+            <span class="muted-hint" id="supplierCount">0 supplier(s)</span>
+          </div>
+          <div class="input-group input-group-sm" style="width: 260px;">
+            <span class="input-group-text"><i class="bi bi-search"></i></span>
+            <input id="supplierSearchInput" type="text" class="form-control" placeholder="Search name or code"
+              aria-label="Search suppliers" oninput="refreshAdminPanel()">
+          </div>
+        </div>
         <table class="table table-sm table-bordered mb-0">
           <thead>
             <tr>
@@ -499,6 +522,24 @@
     </svg>
     <i class="bi bi-arrow-up"></i>
   </button>
+
+  <!-- ===== Confirmation dialog ===== -->
+  <div class="modal fade app-modal no-print" id="confirmModal" tabindex="-1" aria-labelledby="confirmTitle"
+    aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-body text-center px-4 pt-4 pb-3">
+          <div class="confirm-icon"><i class="bi bi-exclamation-triangle-fill"></i></div>
+          <h5 id="confirmTitle" class="mt-3 mb-2">Are you sure?</h5>
+          <p id="confirmMessage" class="mb-0"></p>
+        </div>
+        <div class="modal-footer justify-content-center border-0 pt-0 pb-4">
+          <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-danger px-4" id="confirmOk">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Toast container -->
   <div class="toast-container position-fixed bottom-0 end-0 p-3 no-print" style="z-index: 20000;">

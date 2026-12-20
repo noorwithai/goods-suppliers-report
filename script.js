@@ -164,72 +164,156 @@ function autoFillFromCodeOnBlur(input) {
 }
 
 /* -------------------- SUGGESTIONS (autocomplete) -------------------- */
+const MAX_SUGGESTIONS = 50;
+
+function codeForName(name) {
+  const found = Object.entries(suppliers).find(([, n]) => n === name);
+  return found ? found[0] : "";
+}
+
+/** Append text to el, wrapping the first case-insensitive occurrence of query in <mark>. */
+function appendHighlighted(el, text, query) {
+  const at = query ? text.toLowerCase().indexOf(query) : -1;
+  if (at < 0) { el.appendChild(document.createTextNode(text)); return; }
+  el.appendChild(document.createTextNode(text.slice(0, at)));
+  const mark = document.createElement("mark");
+  mark.textContent = text.slice(at, at + query.length);
+  el.appendChild(mark);
+  el.appendChild(document.createTextNode(text.slice(at + query.length)));
+}
+
+function selectSuggestion(input, type, item) {
+  const row = input.closest("tr");
+  if (type === "name") {
+    row.cells[1].querySelector("input").value = item;
+    row.cells[2].querySelector("input").value = codeForName(item);
+  } else {
+    row.cells[2].querySelector("input").value = item;
+    row.cells[1].querySelector("input").value = suppliers[item];
+  }
+  saveSupplierPair(input);
+  closeSuggestions();
+  replayClass(row.cells[1], "cell-filled");
+  replayClass(row.cells[2], "cell-filled");
+}
+
 function showSuggestions(input, type) {
   closeSuggestions();
   const value = input.value.trim().toLowerCase();
   if (!value) return;
 
   let matches = [];
-  if (type === 'name') {
+  if (type === "name") {
     matches = Object.values(suppliers).filter(n => n.toLowerCase().includes(value));
-  } else if (type === 'code') {
+  } else if (type === "code") {
     matches = Object.keys(suppliers).filter(c => c.startsWith(value));
   }
   if (!matches.length) return;
 
   const list = document.createElement("div");
   list.className = "autocomplete-list";
-  Object.assign(list.style, {
-    position: "absolute", border: "1px solid #ccc",
-    background: "#fff", zIndex: 1000, maxHeight: "150px",
-    overflowY: "auto", width: input.offsetWidth + "px"
-  });
+  list.setAttribute("role", "listbox");
+  list.style.minWidth = Math.max(input.offsetWidth, 220) + "px";
+  list.dataset.active = "-1";
 
-  matches.forEach(item => {
+  matches.slice(0, MAX_SUGGESTIONS).forEach((item, idx) => {
     const option = document.createElement("div");
-    if (type === 'name') {
-      const code = Object.entries(suppliers).find(([c, n]) => n === item)[0];
-      option.textContent = `${item} (${code})`;
+    option.className = "autocomplete-item";
+    option.setAttribute("role", "option");
+    option.style.animationDelay = Math.min(idx, 8) * 18 + "ms";
+
+    const main = document.createElement("span");
+    main.className = "ac-main";
+    const meta = document.createElement("span");
+    meta.className = "ac-meta";
+    if (type === "name") {
+      appendHighlighted(main, item, value);
+      meta.textContent = codeForName(item);
     } else {
-      option.textContent = `${item} (${suppliers[item]})`;
+      appendHighlighted(main, item, value);
+      meta.textContent = suppliers[item];
     }
-    option.style.padding = "6px 8px"; option.style.cursor = "pointer";
-    option.onmousedown = () => {
-      const row = input.closest("tr");
-      if (type === 'name') {
-        const code = Object.entries(suppliers).find(([c, n]) => n === item)[0];
-        row.cells[1].querySelector("input").value = item;
-        row.cells[2].querySelector("input").value = code;
-      } else {
-        row.cells[2].querySelector("input").value = item;
-        row.cells[1].querySelector("input").value = suppliers[item];
-      }
-      saveSupplierPair(input);
-      closeSuggestions();
-    };
+    option.append(main, meta);
+    option.addEventListener("mousedown", e => { e.preventDefault(); selectSuggestion(input, type, item); });
+    option._value = item;
     list.appendChild(option);
   });
 
+  if (matches.length > MAX_SUGGESTIONS) {
+    const more = document.createElement("div");
+    more.className = "autocomplete-more";
+    more.textContent = `+${matches.length - MAX_SUGGESTIONS} more — keep typing to narrow down`;
+    list.appendChild(more);
+  }
+
+  list._input = input;
+  list._type = type;
   // attach to cell so absolute positioning is relative to td
-  const td = input.closest('td');
-  td.style.position = 'relative';
+  const td = input.closest("td");
+  td.style.position = "relative";
   td.appendChild(list);
 }
 
 function closeSuggestions() { document.querySelectorAll(".autocomplete-list").forEach(el => el.remove()); }
 document.addEventListener("click", closeSuggestions);
 
+// Keyboard control of the suggestion list (runs before the spreadsheet arrow-key navigation)
+document.addEventListener("keydown", e => {
+  const list = document.querySelector(".autocomplete-list");
+  if (!list || list._input !== document.activeElement) return;
+  const items = Array.from(list.querySelectorAll(".autocomplete-item"));
+  let active = parseInt(list.dataset.active, 10);
+
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    active = e.key === "ArrowDown" ? Math.min(items.length - 1, active + 1) : Math.max(0, active - 1);
+    items.forEach((it, i) => it.classList.toggle("active", i === active));
+    if (items[active]) items[active].scrollIntoView({ block: "nearest" });
+    list.dataset.active = String(active);
+  } else if (e.key === "Enter" && items[active]) {
+    selectSuggestion(list._input, list._type, items[active]._value);
+  } else if (e.key === "Escape") {
+    closeSuggestions();
+  } else {
+    return;
+  }
+  e.preventDefault();
+  e.stopPropagation();
+}, true);
+
 /* -------------------- ADMIN PANEL -------------------- */
 function toggleAdminPanel() {
   const panel = document.getElementById("adminPanel");
-  panel.style.display = panel.style.display === "none" ? "block" : "none";
-  refreshAdminPanel();
+  const opening = panel.style.display === "none";
+  if (opening) {
+    panel.style.display = "block";
+    refreshAdminPanel();
+    replayClass(panel, "panel-in");
+    const search = document.getElementById("supplierSearchInput");
+    if (search) search.focus({ preventScroll: true });
+  } else if (reducedMotion()) {
+    panel.style.display = "none";
+  } else {
+    panel.classList.remove("panel-in");
+    replayClass(panel, "panel-out");
+    panel.addEventListener("animationend", () => {
+      panel.style.display = "none";
+      panel.classList.remove("panel-out");
+    }, { once: true });
+  }
 }
 
 function refreshAdminPanel() {
   const tbody = document.getElementById("adminTableBody");
+  const q = (document.getElementById("supplierSearchInput")?.value || "").trim().toLowerCase();
+  const entries = Object.entries(suppliers)
+    .filter(([code, name]) => !q || code.toLowerCase().includes(q) || String(name).toLowerCase().includes(q));
+  const countEl = document.getElementById("supplierCount");
+  if (countEl) {
+    const total = Object.keys(suppliers).length;
+    countEl.textContent = q ? `${entries.length} of ${total}` : `${total} supplier(s)`;
+  }
   tbody.innerHTML = "";
-  Object.entries(suppliers).forEach(([code, name]) => {
+  entries.forEach(([code, name]) => {
     const tr = document.createElement("tr");
     tr.innerHTML = `<td>${escapeHtml(name)}</td><td>${escapeHtml(code)}</td>
       <td><button class="btn btn-sm btn-danger" onclick="deleteSupplier(${jsArg(code)})">Delete</button></td>`;
@@ -238,12 +322,17 @@ function refreshAdminPanel() {
   updateStats();
 }
 
-function deleteSupplier(code) {
-  if (confirm("Delete supplier with code: " + code + "?")) {
-    delete suppliers[code];
-    persistSuppliers();
-    refreshAdminPanel();
-  }
+async function deleteSupplier(code) {
+  const ok = await confirmDialog({
+    title: "Delete supplier?",
+    message: `${suppliers[code] || "This supplier"} (code ${code}) will be removed from the supplier list.`,
+    confirmText: "Delete"
+  });
+  if (!ok) return;
+  delete suppliers[code];
+  persistSuppliers();
+  refreshAdminPanel();
+  showToast("Supplier deleted.");
 }
 
 /* -------------------- BACKUP & RESTORE -------------------- */
@@ -253,7 +342,8 @@ function backupSuppliers() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url; a.download = "suppliers-backup.json"; a.click();
-  URL.revokeObjectURL(url); alert("Suppliers backup downloaded!");
+  URL.revokeObjectURL(url);
+  showToast("Suppliers backup downloaded.");
 }
 
 function restoreSuppliers(event) {
@@ -266,11 +356,58 @@ function restoreSuppliers(event) {
         suppliers = imported;
         persistSuppliers();
         refreshAdminPanel();
-        alert("Suppliers restored!");
-      } else alert("Invalid file!");
-    } catch { alert("Error reading file!"); }
+        showToast(`Suppliers restored (${Object.keys(suppliers).length}).`);
+      } else showToast("Invalid file: expected a supplier backup.", "warning");
+    } catch { showToast("Error reading file.", "warning"); }
   };
   reader.readAsText(file);
+  event.target.value = "";
+}
+
+/* -------------------- Confirmation dialog (replaces window.confirm) -------------------- */
+// Dialogs run one at a time: Bootstrap ignores show() while a previous dialog is still closing.
+let confirmQueue = Promise.resolve();
+function confirmDialog(options) {
+  const run = confirmQueue.then(() => openConfirmDialog(options || {}));
+  confirmQueue = run.catch(() => { });
+  return run;
+}
+
+function openConfirmDialog({ title = "Are you sure?", message = "", confirmText = "Confirm", danger = true }) {
+  const el = document.getElementById("confirmModal");
+  if (!el || !window.bootstrap) return Promise.resolve(window.confirm(message || title));
+
+  document.getElementById("confirmTitle").textContent = title;
+  document.getElementById("confirmMessage").textContent = message;
+  const ok = document.getElementById("confirmOk");
+  ok.textContent = confirmText;
+  ok.className = `btn px-4 ${danger ? "btn-danger" : "btn-primary"}`;
+  el.dataset.tone = danger ? "danger" : "info";
+
+  const modal = bootstrap.Modal.getOrCreateInstance(el);
+  return new Promise(resolve => {
+    let result = false;
+    let shown = false;
+    let closeWhenShown = false;
+    // Bootstrap ignores hide() while the open animation runs, so a quick click is remembered
+    // and the dialog closes as soon as it has finished opening.
+    const onOk = () => {
+      result = true;
+      if (shown) modal.hide(); else closeWhenShown = true;
+    };
+    const onShown = () => {
+      shown = true;
+      if (closeWhenShown) modal.hide(); else ok.focus();
+    };
+    ok.addEventListener("click", onOk);
+    el.addEventListener("shown.bs.modal", onShown, { once: true });
+    el.addEventListener("hidden.bs.modal", () => {
+      ok.removeEventListener("click", onOk);
+      el.removeEventListener("shown.bs.modal", onShown);
+      resolve(result);
+    }, { once: true });
+    modal.show();
+  });
 }
 
 /* -------------------- Toast UX (professional feedback) -------------------- */
@@ -443,8 +580,15 @@ function loadReport(reportId) {
   showToast("Report loaded.");
 }
 
-function deleteReport(reportId) {
-  if (!confirm("Delete this saved report?")) return;
+async function deleteReport(reportId) {
+  const r = getStoredReports().find(x => x.id === reportId);
+  const ok = await confirmDialog({
+    title: "Delete this report?",
+    message: r ? `The report by ${r.name || "—"} for ${r.date || r.dateISO || "—"} will be permanently deleted.`
+      : "This saved report will be permanently deleted.",
+    confirmText: "Delete report"
+  });
+  if (!ok) return;
   const reports = getStoredReports().filter(r => r.id !== reportId);
   setStoredReports(reports);
   showToast("Report deleted.");
@@ -601,15 +745,20 @@ window.addEventListener("beforeprint", () => {
 });
 
 /* -------------------- CLEAR ALL SPECIALISTS -------------------- */
-function clearAllSpecialists() {
-  if (confirm("Clear ALL saved specialists’ reports?")) {
-    DB.saveReports([]);
-    clearTable();
-    document.getElementById("combinedReports").innerHTML = "";
-    resetNumbers();
-    refreshReportsTable();
-    showToast("All reports cleared.");
-  }
+async function clearAllSpecialists() {
+  const count = getStoredReports().length;
+  const ok = await confirmDialog({
+    title: "Clear all reports?",
+    message: `All ${count} saved report(s) will be permanently deleted. Export them first if you need a copy.`,
+    confirmText: "Clear all"
+  });
+  if (!ok) return;
+  DB.saveReports([]);
+  clearTable();
+  document.getElementById("combinedReports").innerHTML = "";
+  resetNumbers();
+  refreshReportsTable();
+  showToast("All reports cleared.");
 }
 
 /* -------------------- Keyboard Navigation (Excel-like) -------------------- */
@@ -939,8 +1088,37 @@ document.addEventListener("keydown", e => {
   }
 });
 
+/* -------------------- Styled tooltips -------------------- */
+function initTooltips() {
+  if (!window.bootstrap || !bootstrap.Tooltip) return;
+  document.querySelectorAll(".glass-card [title], #themeToggle, #backToTop").forEach(el => {
+    bootstrap.Tooltip.getOrCreateInstance(el, {
+      placement: el.id === "backToTop" ? "right" : "bottom",
+      delay: { show: 350, hide: 60 },
+      trigger: "hover"
+    });
+  });
+}
+
+/* -------------------- Loading screen -------------------- */
+function finishBoot() {
+  const root = document.documentElement;
+  if (!root.classList.contains("app-booting")) return;
+  root.classList.remove("app-booting");
+  // replay the count-up now that the tiles are visible
+  document.querySelectorAll(".stat-value[data-value]").forEach(el => {
+    el.dataset.value = "0";
+    el.textContent = "0";
+    delete el.dataset.ready;
+  });
+  updateStats();
+  const splash = document.getElementById("splash");
+  if (splash) setTimeout(() => splash.remove(), 900);
+}
+
 /* -------------------- Start-up: wait for the database, then render -------------------- */
 async function initApp() {
+  const minSplash = new Promise(r => setTimeout(r, reducedMotion() ? 0 : 700));
   await DB.ready;
   suppliers = DB.getSuppliers();
   setDbStatus("ready");
@@ -948,6 +1126,9 @@ async function initApp() {
   refreshReportsTable();
   updateStats();
   describeDatabase();
+  initTooltips();
+  await minSplash;
+  finishBoot();
   if (DB.migrated.reports || DB.migrated.suppliers) {
     showToast(`Moved ${DB.migrated.reports} report(s) and ${DB.migrated.suppliers} supplier(s) into the database.`);
   }
