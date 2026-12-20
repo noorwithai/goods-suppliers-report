@@ -24,6 +24,7 @@
 </head>
 
 <body>
+  <div id="topProgress" class="top-progress active no-print" aria-hidden="true"></div>
   <div class="no-print">
     <img id="flag" src="wao-removebg-preview.png" alt="Flag" class="flag-top-right">
   </div>
@@ -73,7 +74,7 @@
     <div class="glass-card no-print mb-3 d-flex flex-wrap align-items-center gap-2 justify-content-start">
       <div class="btn-group">
         <button class="btn btn-success" id="saveBtn" onclick="saveSpecialist()"><i class="bi bi-save"></i> Save</button>
-        <button class="btn btn-primary" onclick="generateCombinedReport()"><i class="bi bi-file-earmark-richtext"></i>
+        <button class="btn btn-primary" onclick="showCombinedReport()"><i class="bi bi-file-earmark-richtext"></i>
           Generate</button>
         <button class="btn btn-danger" onclick="clearAllSpecialists()"><i class="bi bi-trash"></i> Clear All</button>
       </div>
@@ -175,6 +176,7 @@
             <tbody id="reportsTableBody"></tbody>
           </table>
           <div id="reportsEmptyState" class="text-center py-4" style="display:none;">
+            <div class="empty-icon"><i class="bi bi-inbox"></i></div>
             <div class="fw-bold">No saved reports yet</div>
             <div class="text-muted" style="font-size:12px;">Fill the header fields, enter suppliers, then press
               <b>Save</b>.
@@ -184,7 +186,7 @@
       </div>
     </div>
     <!-- ===== Header ===== -->
-    <div class="no-print report-head">
+    <div class="no-print report-head reveal">
       <div class="d-flex justify-content-between align-items-start mb-2">
         <div class="header-info">
           <p>Date : <span id="editableDate" contenteditable="true"></span></p>
@@ -209,7 +211,7 @@
     </div>
 
     <!-- ===== Report Table (editable) ===== -->
-    <div class="table-responsive" id="entrySection">
+    <div class="table-responsive reveal" id="entrySection">
       <table class="table table-bordered table-sm" id="reportTable">
         <thead>
           <tr>
@@ -469,11 +471,14 @@
 
   <!-- Toast container -->
   <div class="toast-container position-fixed bottom-0 end-0 p-3 no-print" style="z-index: 20000;">
-    <div id="appToast" class="toast align-items-center" role="alert" aria-live="assertive" aria-atomic="true">
-      <div class="d-flex">
+    <div id="appToast" class="toast app-toast align-items-center" data-type="success" role="alert" aria-live="assertive"
+      aria-atomic="true">
+      <div class="d-flex align-items-center">
+        <i id="appToastIcon" class="bi bi-check-circle-fill toast-icon" aria-hidden="true"></i>
         <div class="toast-body" id="appToastBody">—</div>
         <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
       </div>
+      <div class="toast-progress" id="appToastProgress"></div>
     </div>
   </div>
 

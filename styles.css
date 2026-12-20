@@ -611,7 +611,7 @@ img {
   }
 
   .glass-card .btn:hover i {
-    transform: translateZ(8px) scale(1.25) rotate(-6deg);
+    transform: scale(1.18);
   }
 
   /* ----- Inputs: soft lift on focus ----- */
@@ -1303,6 +1303,294 @@ img {
 
   .brand-bar::before {
     display: none;
+  }
+}
+
+/* ==========================================================================
+   Motion & feedback (screen only)
+   ========================================================================== */
+@media screen {
+
+  /* ----- Top progress bar (database activity) ----- */
+  .top-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    z-index: 30000;
+    margin: 0 !important;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(90deg, #3b82f6, #14b8a6, #a78bfa, #3b82f6);
+    background-size: 300% 100%;
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+  }
+
+  .top-progress.active {
+    opacity: 1;
+    transform: scaleX(.7);
+    transition: transform 1.2s cubic-bezier(.1, .7, .3, 1), opacity .2s;
+    animation: progressFlow 1.2s linear infinite;
+  }
+
+  .top-progress.done {
+    animation: progressDone .6s ease forwards;
+  }
+
+  @keyframes progressFlow {
+    to { background-position: -300% 0; }
+  }
+
+  @keyframes progressDone {
+    0%   { opacity: 1; transform: scaleX(.7); }
+    60%  { opacity: 1; transform: scaleX(1); }
+    100% { opacity: 0; transform: scaleX(1); }
+  }
+
+  /* ----- Ripple ----- */
+  .glass-card .btn,
+  #adminPanel .btn,
+  .theme-toggle {
+    overflow: hidden;
+  }
+
+  #adminPanel .btn {
+    position: relative;
+  }
+
+  .ripple {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(circle, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, .25) 40%, transparent 70%);
+    transform: scale(0);
+    animation: ripple .6s ease-out forwards;
+  }
+
+  .btn[class*="btn-outline"] .ripple {
+    background: radial-gradient(circle, rgba(59, 130, 246, .35) 0%, rgba(59, 130, 246, .12) 40%, transparent 70%);
+  }
+
+  @keyframes ripple {
+    to { transform: scale(1); opacity: 0; }
+  }
+
+  /* ----- Icon micro-animations (each icon hints at its action) ----- */
+  .glass-card .btn:hover .bi-save               { animation: iconDrop .7s ease; }
+  .glass-card .btn:hover .bi-file-earmark-richtext { animation: iconWiggle .6s ease; }
+  .glass-card .btn:hover .bi-trash              { animation: iconShake .5s ease; }
+  .glass-card .btn:hover .bi-printer            { animation: iconPrint .8s ease; }
+  .glass-card .btn:hover .bi-plus-square        { animation: iconTurn .5s ease; }
+  .glass-card .btn:hover .bi-arrow-repeat       { animation: iconSpin .7s ease; }
+  .glass-card .btn:hover .bi-cloud-download,
+  .glass-card .btn:hover .bi-download           { animation: iconDown .8s ease; }
+  .glass-card .btn:hover .bi-cloud-upload,
+  .glass-card .btn:hover .bi-upload             { animation: iconUp .8s ease; }
+  .glass-card .btn:hover .bi-people             { animation: iconPulse .6s ease; }
+
+  @keyframes iconDrop   { 0%, 100% { transform: scale(1.18) translateY(0); } 40% { transform: scale(1.18) translateY(3px); } 70% { transform: scale(1.18) translateY(-2px); } }
+  @keyframes iconWiggle { 0%, 100% { transform: scale(1.18) rotate(0); } 25% { transform: scale(1.18) rotate(-12deg); } 75% { transform: scale(1.18) rotate(12deg); } }
+  @keyframes iconShake  { 0%, 100% { transform: scale(1.18) translateX(0); } 20%, 60% { transform: scale(1.18) translateX(-2px) rotate(-8deg); } 40%, 80% { transform: scale(1.18) translateX(2px) rotate(8deg); } }
+  @keyframes iconPrint  { 0%, 100% { transform: scale(1.18) translateY(0); } 30% { transform: scale(1.18) translateY(-3px); } 60% { transform: scale(1.18) translateY(2px); } }
+  @keyframes iconTurn   { from { transform: scale(1.18) rotate(0); } to { transform: scale(1.18) rotate(90deg); } }
+  @keyframes iconSpin   { from { transform: scale(1.18) rotate(0); } to { transform: scale(1.18) rotate(360deg); } }
+  @keyframes iconDown   { 0%, 100% { transform: scale(1.18) translateY(0); } 50% { transform: scale(1.18) translateY(3px); } }
+  @keyframes iconUp     { 0%, 100% { transform: scale(1.18) translateY(0); } 50% { transform: scale(1.18) translateY(-3px); } }
+  @keyframes iconPulse  { 0%, 100% { transform: scale(1.18); } 50% { transform: scale(1.4); } }
+
+  /* ----- Button success morph (e.g. after Save) ----- */
+  .glass-card .btn.is-done i {
+    animation: donePop .55s cubic-bezier(.3, 1.6, .5, 1);
+  }
+
+  .glass-card .btn.is-done {
+    filter: brightness(1.12) saturate(1.15);
+  }
+
+  @keyframes donePop {
+    0%   { transform: scale(.4) rotate(-40deg); opacity: 0; }
+    100% { transform: scale(1.18) rotate(0); opacity: 1; }
+  }
+
+  /* ----- Scroll reveal ----- */
+  .reveal-ready .reveal,
+  .reveal-ready #entrySection.reveal {
+    animation: none;
+    transition: opacity .7s cubic-bezier(.2, .8, .2, 1), transform .7s cubic-bezier(.2, .8, .2, 1);
+  }
+
+  .reveal-ready .reveal:not(.in-view) {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+
+  .reveal-ready .reveal.in-view {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* ----- Page change feedback ----- */
+  .page-number.bump {
+    animation: pageBump .5s cubic-bezier(.3, 1.6, .5, 1);
+  }
+
+  @keyframes pageBump {
+    0%   { transform: translateX(-50%) scale(1); }
+    40%  { transform: translateX(-50%) scale(1.25); }
+    100% { transform: translateX(-50%) scale(1); }
+  }
+
+  #reportTable tbody.numbers-flash td:first-child {
+    animation: numberFlash .9s ease;
+  }
+
+  @keyframes numberFlash {
+    0%   { background-color: rgba(59, 130, 246, .35); color: #fff; }
+    100% { background-color: transparent; }
+  }
+
+  /* ----- Active cell (spreadsheet-style focus) ----- */
+  #reportTable td {
+    transition: box-shadow .15s ease, background-color .2s ease;
+  }
+
+  #reportTable td:focus-within {
+    box-shadow: inset 0 0 0 2px #3b82f6;
+    background-color: rgba(59, 130, 246, .08);
+  }
+
+  /* ----- Newly saved report glows in the list ----- */
+  #reportsTableBody tr.row-new td {
+    animation: rowGlow 2.4s ease;
+  }
+
+  @keyframes rowGlow {
+    0%, 30% { background-color: rgba(20, 184, 166, .28); }
+    100%    { background-color: transparent; }
+  }
+
+  /* ----- Summary tile pop when a value changes ----- */
+  .stat-tile.pop .stat-icon {
+    animation: tilePop .6s cubic-bezier(.3, 1.6, .5, 1);
+  }
+
+  .stat-tile.pop .stat-value {
+    animation: valueGlow .9s ease;
+  }
+
+  @keyframes tilePop {
+    0%   { transform: scale(1); }
+    40%  { transform: scale(1.22) rotate(-8deg); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes valueGlow {
+    0%   { color: #3b82f6; text-shadow: 0 0 18px rgba(59, 130, 246, .6); }
+    100% { text-shadow: none; }
+  }
+
+  /* ----- Empty state ----- */
+  .empty-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    margin-bottom: 8px;
+    font-size: 28px;
+    color: #3b82f6;
+    border-radius: 18px;
+    background: rgba(59, 130, 246, .12);
+    animation: emptyFloat 3.2s ease-in-out infinite;
+  }
+
+  @keyframes emptyFloat {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-6px); }
+  }
+
+  /* ----- Generated report sheets slide in (screen preview only) ----- */
+  #combinedReports>div:not(.page-break) {
+    animation: sheetIn .6s cubic-bezier(.2, .8, .2, 1) backwards;
+  }
+
+  @keyframes sheetIn {
+    from { opacity: 0; transform: translateY(30px) scale(.985); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  /* ----- Notifications ----- */
+  .app-toast {
+    --toast-accent: #14b8a6;
+    overflow: hidden;
+    border: 1px solid var(--card-border);
+    border-left: 4px solid var(--toast-accent);
+    border-radius: 14px;
+    background: var(--card-bg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 18px 40px rgba(15, 27, 61, .25);
+    font-weight: 600;
+  }
+
+  [data-bs-theme="dark"] .app-toast {
+    box-shadow: 0 18px 40px rgba(0, 0, 0, .55);
+  }
+
+  .app-toast[data-type="warning"] { --toast-accent: #f59e0b; }
+  .app-toast[data-type="info"]    { --toast-accent: #3b82f6; }
+
+  .app-toast.show {
+    animation: toastIn .5s cubic-bezier(.2, .9, .3, 1.25);
+  }
+
+  .toast-icon {
+    margin-left: 12px;
+    font-size: 18px;
+    color: var(--toast-accent);
+  }
+
+  .toast-progress {
+    height: 3px;
+    background: var(--toast-accent);
+    transform-origin: 0 50%;
+    opacity: .7;
+  }
+
+  .toast-progress.run {
+    animation: toastCountdown 2.6s linear forwards;
+  }
+
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateX(40px) scale(.96); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  @keyframes toastCountdown {
+    from { transform: scaleX(1); }
+    to   { transform: scaleX(0); }
+  }
+
+  /* ----- Theme switch: circular reveal (View Transitions API) ----- */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  .theme-switching *,
+  .theme-switching *::before,
+  .theme-switching *::after {
+    transition: none !important;
+  }
+}
+
+@media screen and (prefers-reduced-motion: reduce) {
+
+  .reveal-ready .reveal:not(.in-view) {
+    opacity: 1;
+    transform: none;
   }
 }
 

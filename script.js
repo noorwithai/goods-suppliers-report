@@ -30,6 +30,19 @@
   setInterval(switchFlag, 1 * 60 * 1000);
 })();
 
+/* -------------------- Motion helpers (screen only) -------------------- */
+function reducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+/** Restart a one-shot CSS animation by toggling its class. */
+function replayClass(el, cls) {
+  if (!el) return;
+  el.classList.remove(cls);
+  void el.offsetWidth; // force reflow so the animation starts again
+  el.classList.add(cls);
+}
+
 /* -------------------- Initialization & Pagination -------------------- */
 let currentSet = 0;
 const editableDate = document.getElementById("editableDate");
@@ -86,6 +99,8 @@ function updateNumbers() {
     row.cells[0].innerText = index + 1 + (currentSet * 12);
   });
   document.getElementById("setInfo").innerText = `Page ${currentSet + 1}`;
+  replayClass(document.getElementById("setInfo"), "bump");
+  replayClass(document.querySelector("#reportTable tbody"), "numbers-flash");
   updateStats();
 }
 function nextSet() { currentSet++; updateNumbers(); }
@@ -260,16 +275,48 @@ function restoreSuppliers(event) {
 
 /* -------------------- Toast UX (professional feedback) -------------------- */
 let toastInstance = null;
-function showToast(message) {
+const TOAST_ICONS = {
+  success: "bi-check-circle-fill",
+  warning: "bi-exclamation-triangle-fill",
+  info: "bi-info-circle-fill"
+};
+
+function showToast(message, type) {
   const el = document.getElementById("appToast");
   const body = document.getElementById("appToastBody");
   if (!el || !body) return;
+  if (!type) {
+    type = /^(please|could not|invalid|error|no saved|report not found|enter at least)/i.test(message)
+      ? "warning" : "success";
+  }
+  el.dataset.type = type;
+  const icon = document.getElementById("appToastIcon");
+  if (icon) icon.className = `bi ${TOAST_ICONS[type] || TOAST_ICONS.info} toast-icon`;
   body.textContent = message;
+  replayClass(document.getElementById("appToastProgress"), "run");
   if (!toastInstance) toastInstance = bootstrap.Toast.getOrCreateInstance(el, { delay: 2600 });
   toastInstance.show();
 }
 
 /* -------------------- REPORT STORAGE (professional save/load) -------------------- */
+let lastSavedId = null; // the most recently saved report is highlighted in the list
+
+/** Briefly morph a button's icon into a check mark to confirm an action. */
+function celebrateButton(btn) {
+  if (!btn) return;
+  const icon = btn.querySelector("i");
+  if (!icon || btn.dataset.celebrating) return;
+  const original = icon.className;
+  btn.dataset.celebrating = "1";
+  icon.className = "bi bi-check2-circle";
+  replayClass(btn, "is-done");
+  setTimeout(() => {
+    icon.className = original;
+    btn.classList.remove("is-done");
+    delete btn.dataset.celebrating;
+  }, 1400);
+}
+
 function getStoredReports() {
   return DB.getReports();
 }
@@ -347,13 +394,16 @@ function saveSpecialist() {
   try {
     const storedData = getStoredReports();
     storedData.push(report);
+    lastSavedId = report.id;
     setStoredReports(storedData);
+    setTimeout(() => { lastSavedId = null; }, 3000);
   } catch (e) {
     showToast("Could not save (storage full). Try Export, then Clear All.");
     return;
   }
 
   showToast(`Saved: ${specialistName} • ${report.date}`);
+  celebrateButton(document.getElementById("saveBtn"));
   clearTable();
   resetNumbers();
 }
@@ -525,6 +575,15 @@ function generateCombinedReport() {
   showToast("Combined report generated (ready to print).");
 }
 
+// Generate button: build the report, then bring it into view
+function showCombinedReport() {
+  generateCombinedReport();
+  const container = document.getElementById("combinedReports");
+  if (container && container.children.length) {
+    container.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
+  }
+}
+
 // Print helper: always generate the printable view first
 function printReport() {
   generateCombinedReport();
@@ -646,6 +705,7 @@ function refreshReportsTable() {
   if (reportsEmptyState) reportsEmptyState.style.display = filtered.length ? "none" : "block";
   filtered.forEach(r => {
     const tr = document.createElement("tr");
+    if (r.id === lastSavedId) tr.classList.add("row-new");
     const created = r.createdAt ? new Date(r.createdAt).toLocaleString() : "—";
     const prev = suppliersPreview(r);
     const pills = (prev.top || []).map(n => `<span class="pill">${escapeHtml(n)}</span>`).join("") +
@@ -698,6 +758,8 @@ function setCount(el, to) {
   if (!el) return;
   const from = parseInt(el.dataset.value || "0", 10);
   el.dataset.value = String(to);
+  if (from !== to && el.dataset.ready) replayClass(el.closest(".stat-tile"), "pop");
+  el.dataset.ready = "1";
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || from === to) { el.textContent = to; return; }
   const start = performance.now();
   const duration = 600;
@@ -736,12 +798,74 @@ function applyTheme(theme) {
 }
 
 function toggleTheme() {
-  const next = document.documentElement.getAttribute("data-bs-theme") === "dark" ? "light" : "dark";
+  const root = document.documentElement;
+  const next = root.getAttribute("data-bs-theme") === "dark" ? "light" : "dark";
   try { localStorage.setItem("theme", next); } catch { /* storage unavailable */ }
-  applyTheme(next);
+
+  if (!document.startViewTransition || reducedMotion()) { applyTheme(next); return; }
+
+  // Circular reveal that grows from the toggle button
+  const r = document.getElementById("themeToggle").getBoundingClientRect();
+  const x = r.left + r.width / 2;
+  const y = r.top + r.height / 2;
+  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+
+  root.classList.add("theme-switching");
+  const transition = document.startViewTransition(() => applyTheme(next));
+  transition.ready.then(() => {
+    root.animate(
+      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+      { duration: 650, easing: "cubic-bezier(.4, 0, .2, 1)", pseudoElement: "::view-transition-new(root)" }
+    );
+  }).catch(() => { /* transition skipped */ });
+  transition.finished.finally(() => root.classList.remove("theme-switching"));
 }
 
 applyTheme(document.documentElement.getAttribute("data-bs-theme") === "dark" ? "dark" : "light");
+
+/* -------------------- Top progress bar -------------------- */
+function setProgress(active) {
+  const bar = document.getElementById("topProgress");
+  if (!bar) return;
+  if (active) {
+    bar.classList.remove("done");
+    bar.classList.add("active");
+  } else if (bar.classList.contains("active")) {
+    bar.classList.remove("active");
+    replayClass(bar, "done");
+  }
+}
+
+/* -------------------- Button ripple -------------------- */
+document.addEventListener("pointerdown", e => {
+  const btn = e.target.closest(".glass-card .btn, #adminPanel .btn, .theme-toggle");
+  if (!btn || reducedMotion()) return;
+  const r = btn.getBoundingClientRect();
+  const size = Math.max(r.width, r.height) * 2;
+  const ripple = document.createElement("span");
+  ripple.className = "ripple";
+  ripple.style.width = ripple.style.height = size + "px";
+  ripple.style.left = (e.clientX - r.left - size / 2) + "px";
+  ripple.style.top = (e.clientY - r.top - size / 2) + "px";
+  btn.appendChild(ripple);
+  ripple.addEventListener("animationend", () => ripple.remove());
+});
+
+/* -------------------- Reveal sections as they scroll into view -------------------- */
+(function initReveal() {
+  const targets = document.querySelectorAll(".reveal");
+  if (!targets.length || !("IntersectionObserver" in window) || reducedMotion()) return;
+  document.documentElement.classList.add("reveal-ready");
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("in-view");
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.06, rootMargin: "0px 0px -30px 0px" });
+  targets.forEach(el => io.observe(el));
+})();
 
 /* -------------------- Database status chip -------------------- */
 let dbStatusTimer = null;
@@ -752,6 +876,7 @@ function setDbStatus(state) {
   if (!chip || !label) return;
   clearTimeout(dbStatusTimer);
   chip.dataset.state = state;
+  setProgress(state === "saving");
   if (state === "saving") label.textContent = "Saving…";
   else if (state === "error") label.textContent = "Save failed";
   else if (state === "saved") {

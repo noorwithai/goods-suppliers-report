@@ -12,6 +12,7 @@ No build step, no backend, no installation — it runs entirely in the browser a
 - **Saved reports** — save, search, reload and delete reports. Export/import them as JSON to move between devices.
 - **Print-ready output** — *Generate* / *Print* combines all saved reports into A4-landscape pages, each with its own header, page number, table and signature line.
 - **Dark mode** — switch themes with the sun/moon toggle in the header. Your choice is remembered. Printing is always light, so printed reports look the same in either theme.
+- **Polished interactions** — animated feedback throughout: ripple buttons, icon hints, a circular theme switch, scroll-in sections, save confirmations, a database activity bar and richer notifications. Motion is screen-only and switches off automatically when the operating system's *reduce motion* setting is on.
 - **Dashboard tiles** — live counts of saved reports, suppliers, the current page and the report date.
 - **Keyboard navigation** — move between table cells with the arrow keys, Excel-style.
 
